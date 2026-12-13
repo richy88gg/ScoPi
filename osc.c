@@ -12,13 +12,19 @@ Tektronix Oscilloscope Emulator
 -- RE5: trace position --
 
 -- black wires: GND -- 
--- red wires: 3.3V pico power (measured: 3.24V)--
+-- red wires: 3.3V pico power (measured: 3.24V) --
 -- green wires: GPIO connections --
 -- orange wires: inter-circuit connectons --
 
 -- jumper wire: ADC read -> U1A pin 1 (output)
 
 -- GPIOs used: every single one except 11 (might be fried) -- 
+-- GPIO 16 ---> VGA Hsync -- 
+-- GPIO 17 ---> VGA Vsync -- 
+-- GPIO 18 ---> VGA Green lo-bit --> 470 ohm resistor --> VGA_Green -- 
+-- GPIO 19 ---> VGA Green hi_bit --> 330 ohm resistor --> VGA_Green -- 
+-- GPIO 20 ---> 330 ohm resistor ---> VGA-Blue -- 
+-- GPIO 21 ---> 330 ohm resistor ---> VGA-Red --
 -- GND signal/probe: row 7 -- 
 -- INPUT signal/probe: row 24 -- 
 
