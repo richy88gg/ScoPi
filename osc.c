@@ -1,7 +1,5 @@
 /*
 
-Tektronix Oscilloscope Emulator
-
 -- BREADBOARD CONNECTIONS --
 
 -- Rotary Encoders from L -> R --
@@ -12,21 +10,24 @@ Tektronix Oscilloscope Emulator
 -- RE5: trace position --
 
 -- black wires: GND -- 
--- red wires: 3.3V pico power (measured: 3.24V) --
+-- red wires: 3.3V pico power --
 -- green wires: GPIO connections --
 -- orange wires: inter-circuit connectons --
 
 -- jumper wire: ADC read -> U1A pin 1 (output)
 
 -- GPIOs used: every single one except 11 (might be fried) -- 
--- GPIO 16 ---> VGA Hsync -- 
--- GPIO 17 ---> VGA Vsync -- 
--- GPIO 18 ---> VGA Green lo-bit --> 470 ohm resistor --> VGA_Green -- 
--- GPIO 19 ---> VGA Green hi_bit --> 330 ohm resistor --> VGA_Green -- 
--- GPIO 20 ---> 330 ohm resistor ---> VGA-Blue -- 
--- GPIO 21 ---> 330 ohm resistor ---> VGA-Red --
 -- GND signal/probe: row 7 -- 
 -- INPUT signal/probe: row 24 -- 
+
+*** per Hunter Adam's description in VGA_Graphics/Animation_Demo/animation.c
+*** https://github.com/vha3/Hunter-Adams-RP2040-Demos/blob/master/VGA_Graphics/Animation_Demo/animation.c
+-- GPIO 16 -> VGA Hsync --
+-- GPIO 17 -> VGA Vsync --
+-- GPIO 18 -> VGA Green lo-bit -> 470 ohm resistor -> VGA_Green --
+-- GPIO 19 -> VGA Green hi_bit -> 330 ohm resistor -> VGA_Green --
+-- GPIO 20 -> 330 ohm resistor -> VGA-Blue --
+-- GPIO 21 -> 330 ohm resistor -> VGA-Red --
 
 */
 
@@ -163,7 +164,7 @@ Tektronix Oscilloscope Emulator
 
 // measured using multimeter
 #define FRONTEND_VRAIL 3.21f 
-#define FRONTEND_VB_LO 1.78f
+#define FRONTEND_VB_LO 1.77f
 
 // Auto-range detects samples close to either ADC limits (+/-)
 // Require multiple clipped samples in each ring window and consecutive windows before switch
@@ -1207,189 +1208,3 @@ int main(){
     // === initalize the scheduler ===============
     pt_schedule_start ;
 } // end main
-
-    ////////////////////////////////////////////////////////////////////////
-    ///////////////////////// END ACTUAL PROGRAM ////////////////////////////
-    ////////////////////////////////////////////////////////////////////////
-
-    // /*
-    // VOLTAGE CHECKS STAGES 1- 5 
-    // Use  build for the DC checks (GND, midpoint, 3V3) at each hardware stage
-    // */
-
-    // #include "hardware/gpio.h"
-    // #include "hardware/timer.h"
-    // #include "hardware/adc.h"
-    // #include "pico/stdlib.h"
-    // #include <stdio.h>
-    // #include <string.h>
-    // #include "stdlib.h"
-
-    // // ==========================================
-    // // === protothreads globals
-    // // ==========================================
-    // // protothreads header
-    // #include "pt_cornell_rp2040_v1_4.h"
-
-    // #define LED_PIN 25
-    // #define ADC_PIN 26
-    // #define ADC_MUX 0
-
-    // static uint16_t adc_val;
-    // static float voltage;
-
-    // // ==================================================
-    // // === toggle25 thread
-    // // ==================================================
-    // //
-    // static PT_THREAD (protothread_toggle25(struct pt *pt))
-    // {
-    //     PT_BEGIN(pt);
-
-    //     while(1) {
-    //         // toggle gpio 25
-    //         gpio_put(LED_PIN, !gpio_get(LED_PIN));
-
-    //         // Read the ADC
-    //         adc_val = adc_read();
-    //         voltage = adc_val * 3.3f / 4096.0f;
-
-    //         // Print raw count and voltage on one line
-    //         printf("ADC raw: %u   V: %.3f\n", adc_val, voltage);
-
-    //         // Yield
-    //         PT_YIELD_usec(100000);
-    //     } // END WHILE(1)
-    //     // every thread ends with PT_END(pt);
-    //     PT_END(pt);
-    // } // end blink thread
-
-    // // ========================================
-    // // === core 0 main
-    // // ========================================
-    // int main(){
-    //     //===  start the serial i/o ==================
-    //     stdio_init_all();
-    //     // announce the threader version on system reset
-    //     // if there is a serial terminal attached
-    //     printf("\n\rProtothreads RP2350 v1.4\n\r");
-
-    //     // Setup the ADC
-    //     adc_init();
-    //     adc_gpio_init(ADC_PIN);
-    //     adc_select_input(ADC_MUX);
-
-    //     // set up LED gpio 25
-    //     gpio_init(LED_PIN);
-    //     gpio_set_dir(LED_PIN, GPIO_OUT);
-    //     gpio_put(LED_PIN, true);
-
-    //     // === config threads ========================
-    //     pt_add_thread(protothread_toggle25);
-
-    //     // === initalize the scheduler ===============
-    //     pt_schedule_start;
-    // } // end main
-
-    ////////////////////////////////////////////////////////////////////////
-    ///////////////////////// END STAGE CHECKS 1-5 PROGRAM /////////////////
-    ////////////////////////////////////////////////////////////////////////
-
-/*
-Channel 1 front-end smoke test (RP2350, protothreads)
-
-Flips the 74HC4053 range switch every 3 seconds and prints, on one line:
-  range, raw ADC count, voltage at node A, and the estimated input voltage.
-*/
-
-// #include "hardware/gpio.h"
-// #include "hardware/timer.h"
-// #include "hardware/adc.h"
-// #include "pico/stdlib.h"
-// #include <stdio.h>
-// #include <string.h>
-// #include "stdlib.h"
-
-// #include "pt_cornell_rp2040_v1_4.h"
-
-// #define LED_PIN   25
-// #define ADC_PIN   26
-// #define ADC_MUX   0
-
-// // GPIO wired to 74HC4053 pins 11 and 10 (tied together)
-// #define RANGE_PIN 15
-
-// // Measured  with the multimeter 
-// #define VRAIL 3.172f   // measured 3V3 rail
-// #define VB    1.77f   // measured Vb_lo (U1B pin 7)
-
-// static uint16_t adc_val;
-// static float v_adc;
-// static float v_in;
-// static int range_10to1 = 0;   // 0 = 2:1 range (GPIO low), 1 = 10:1 range (GPIO high)
-// static int tick = 0;
-
-// // ==================================================
-// // === test thread
-// // ==================================================
-// static PT_THREAD (protothread_test(struct pt *pt))
-// {
-//     PT_BEGIN(pt);
-
-//     while(1) {
-//         // heartbeat
-//         gpio_put(LED_PIN, !gpio_get(LED_PIN));
-
-//         // flip the range every 3 s (30 x 100 ms)
-//         tick++;
-//         if (tick >= 30) {
-//             tick = 0;
-//             range_10to1 = !range_10to1;
-//             gpio_put(RANGE_PIN, range_10to1);
-//         }
-
-//         // read and convert
-//         adc_val = adc_read();
-//         v_adc = adc_val * VRAIL / 4096.0f;
-
-//         if (range_10to1) {
-//             // A = 0.1*Vin + 0.9*Vb
-//             v_in = (v_adc - 0.9f * VB) / 0.1f;
-//         } else {
-//             // A = 0.5*Vin + 0.5*Vrail
-//             v_in = (v_adc - 0.5f * VRAIL) / 0.5f;
-//         }
-
-//         printf("%s   raw: %4u   A: %.3f V   Vin: %.2f V\n",
-//                range_10to1 ? "10:1" : " 2:1", adc_val, v_adc, v_in);
-
-//         PT_YIELD_usec(100000);
-//     } // END WHILE(1)
-//     PT_END(pt);
-// }
-
-// // ========================================
-// // === core 0 main
-// // ========================================
-// int main(){
-//     stdio_init_all();
-//     printf("\n\rChannel 1 range test\n\r");
-
-//     // ADC
-//     adc_init();
-//     adc_gpio_init(ADC_PIN);
-//     adc_select_input(ADC_MUX);
-
-//     // heartbeat LED
-//     gpio_init(LED_PIN);
-//     gpio_set_dir(LED_PIN, GPIO_OUT);
-//     gpio_put(LED_PIN, true);
-
-//     // range select, start on 2:1
-//     gpio_init(RANGE_PIN);
-//     gpio_set_dir(RANGE_PIN, GPIO_OUT);
-//     gpio_put(RANGE_PIN, 0);
-
-//     pt_add_thread(protothread_test);
-//     pt_schedule_start;
-// }
