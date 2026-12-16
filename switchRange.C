@@ -23,8 +23,8 @@
 #define RANGE_PIN 15
 
 // Measure with multimeter 
-#define VRAIL 3.121f   // measured 3V3 rail
-#define VB    1.77f    // measured Vb_lo (U1B pin 7)
+#define VRAIL 3.21f   // measured 3V3 rail
+#define VB    1.78f    // measured Vb_lo (U1B pin 7)
 
 static uint16_t adc_val;
 static float v_adc;
